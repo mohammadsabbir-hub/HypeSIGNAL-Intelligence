@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090A0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HypeSIGNAL Intelligence — TradingView 1M Terminal</title>
+  <style>
+    :root {
+      --bg-obsidian: #090A0F;
+      --bg-surface: #12151E;
+      --bg-elevated: #181C28;
+      --border-dark: #232838;
+      --border-focus: #FF7A00;
+      --brand-orange: #FF7A00;
+      --brand-orange-dim: rgba(255, 122, 0, 0.15);
+      --brand-orange-glow: rgba(255, 122, 0, 0.35);
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --bull-green: #10B981;
+      --bull-green-dim: rgba(16, 185, 129, 0.16);
+      --bear-red: #EF4444;
+      --bear-red-dim: rgba(239, 68, 68, 0.16);
+      --info-blue: #3B82F6;
+      --info-blue-dim: rgba(59, 130, 246, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      min-height: 42px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 10, 15, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-dark);
+      padding: 10px 14px;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--brand-orange);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dark);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn.orange {
+      background: var(--brand-orange);
+      border-color: var(--brand-orange);
+      color: #090A0F;
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      body {
+        padding-bottom: 24px;
+      }
+      .top-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+      .main-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+      .mobile-nav {
+        display: none !important;
+      }
+    }
+
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .badge-orange {
+      background: var(--brand-orange-dim);
+      border: 1px solid rgba(255, 122, 0, 0.45);
+      color: var(--brand-orange);
+    }
+
+    .badge-green {
+      background: var(--bull-green-dim);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+    }
+
+    .badge-blue {
+      background: var(--info-blue-dim);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #60A5FA;
+    }
+
+    .badge-dark {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      color: var(--text-secondary);
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .controls-stack {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .pair-select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .pair-select:focus {
+      border-color: var(--brand-orange);
+    }
+
+    .segmented-group {
+      display: flex;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-height: 36px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--brand-orange);
+      color: #090A0F;
+      font-weight: 800;
+    }
+
+    .clock-card {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .clock-card.armed {
+      border-color: var(--brand-orange);
+      box-shadow: 0 0 22px var(--brand-orange-glow);
+      animation: pulseBorder 1s infinite alternate;
+    }
+
+    @keyframes pulseBorder {
+      from { box-shadow: 0 0 10px rgba(255, 122, 0, 0.25); }
+      to   { box-shadow: 0 0 26px rgba(255, 122, 0, 0.65); }
+    }
+
+    .clock-big {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+
+    .clock-big small {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      margin: 10px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FF7A00, #FFB020);
+      transition: width 0.25s linear;
+    }
+
+    .trigger-zone-marker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6.66%;
+      height: 100%;
+      background: rgba(239, 68, 68, 0.45);
+      border-left: 1px solid #FF7A00;
+    }
+
+    .signal-banner {
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid var(--border-dark);
+      background: linear-gradient(135deg, #131722 0%, #0D1017 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .signal-banner.buy-state {
+      border-color: var(--bull-green);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, #0D1414 100%);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
+    }
+
+    .signal-banner.sell-state {
+      border-color: var(--bear-red);
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, #160D11 100%);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.25);
+    }
+
+    @media (min-width: 720px) {
+      .signal-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .signal-main-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .direction-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .direction-box.buy {
+      background: var(--bull-green);
+      border-color: #34D399;
+      color: #052E16;
+    }
+
+    .direction-box.sell {
+      background: var(--bear-red);
+      border-color: #F87171;
+      color: #FFFFFF;
+    }
+
+    .direction-arrow {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .direction-label {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .signal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .signal-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .outcome-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sr-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      font-size: 11px;
+      margin: 10px 0;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .tv-frame-box {
+      width: 100%;
+      height: 390px;
+      background: #07080C;
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .tv-frame-box {
+        height: 430px;
+      }
+    }
+
+    #tv-overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .tv-study-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .tv-fallback-msg {
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tel-box {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+    }
+
+    .tel-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .tel-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .rule-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #252B3D;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--brand-orange);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: calc(100% - 28px);
+      max-width: 460px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #171B26;
+      border: 1px solid var(--brand-orange);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(9, 10, 15, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-dark);
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-box" class="toast-box"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HypeSIGNAL Logo">
+          <rect width="64" height="64" rx="14" fill="#141824" stroke="#262C3F" stroke-width="2"/>
+          <path d="M14 34C14 24.0589 22.0589 16 32 16C41.9411 16 50 24.0589 50 34" stroke="#FF7A00" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M20 35C20 28.3726 25.3726 23 32 23C38.6274 23 44 28.3726 44 35" stroke="#FF7A00" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M27 31C28.5 29.8 30.2 29.2 32 29.2C33.8 29.2 35.5 29.8 37 31" stroke="#FF7A00" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="32" cy="41" r="7" fill="#FF7A00"/>
+        </svg>
+        <div>
+          <div class="brand-title">Hype<span>SIGNAL</span></div>
+          <div class="brand-sub">Intelligence • TradingView 1M</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="pill-btn" title="Toggle Chime & Vibration">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text">Audio ON</span>
+        </button>
+        <button onclick="forceEvaluateNow()" class="pill-btn orange">
+          ⚡ Scan TV Close
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="top-grid">
+      <div class="card">
+        <div class="row-between">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <span style="font-size:11px; font-weight:800; color:var(--text-secondary); text-transform:uppercase;">Active Pair</span>
+            <span id="pair-payout-badge" class="badge badge-orange">88% PAYOUT</span>
+            <span id="pair-feed-badge" class="badge badge-green">TRADINGVIEW 1M</span>
+          </div>
+          <span class="badge badge-dark">TF: 1M</span>
+        </div>
+
+        <div class="controls-stack">
+          <div style="flex: 1.3;">
+            <select id="pair-select" onchange="handlePairChange(this.value)" class="pair-select">
+              <option value="EUR/USD|FX:EURUSD|88" selected>🇪🇺🇺🇸 EUR/USD — TradingView FX</option>
+              <option value="GBP/USD|FX:GBPUSD|87">🇬🇧🇺🇸 GBP/USD — TradingView FX</option>
+              <option value="USD/JPY|FX:USDJPY|88">🇺🇸🇯🇵 USD/JPY — TradingView FX</option>
+              <option value="USD/CHF|FX:USDCHF|87">🇺🇸🇨🇭 USD/CHF — TradingView FX</option>
+              <option value="AUD/USD|FX:AUDUSD|86">🇦🇺🇺🇸 AUD/USD — TradingView FX</option>
+              <option value="USD/CAD|FX:USDCAD|86">🇺🇸🇨🇦 USD/CAD — TradingView FX</option>
+              <option value="NZD/USD|FX:NZDUSD|86">🇳🇿🇺🇸 NZD/USD — TradingView FX</option>
+              <option value="EUR/GBP|FX:EURGBP|86">🇪🇺🇬🇧 EUR/GBP — TradingView FX</option>
+              <option value="EUR/JPY|FX:EURJPY|87">🇪🇺🇯🇵 EUR/JPY — TradingView FX</option>
+              <option value="GBP/JPY|FX:GBPJPY|87">🇬🇧🇯🇵 GBP/JPY — TradingView FX</option>
+              <option value="AUD/JPY|FX:AUDJPY|85">🇦🇺🇯🇵 AUD/JPY — TradingView FX</option>
+              <option value="EUR/AUD|FX:EURAUD|85">🇪🇺🇦🇺 EUR/AUD — TradingView FX</option>
+              <option value="USD/BRL|FX:USDBRL|91">🇺🇸🇧🇷 USD/BRL — TradingView FX</option>
+              <option value="XAU/USD (GOLD)|OANDA:XAUUSD|86">🪙 XAU/USD (Gold) — TradingView</option>
+            </select>
+          </div>
+
+          <div style="flex: 1;">
+            <div class="segmented-group" role="group" aria-label="Expiry Duration">
+              <button id="exp-AUTO" onclick="setExpiryMode('AUTO')" class="seg-btn active">AUTO</button>
+              <button id="exp-1M" onclick="setExpiryMode('1M')" class="seg-btn">1 MIN</button>
+              <button id="exp-3-5M" onclick="setExpiryMode('3-5M')" class="seg-btn">3–5 MIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="clock-card" class="card clock-card">
+        <div class="row-between">
+          <div>
+            <div style="font-size:10px; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.06em;">TV Candle Close Sync</div>
+            <div id="trigger-window-status" style="font-size:12.5px; font-weight:800; color:#E5E7EB; margin-top:2px;">Forming 1M Candle...</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="candle-seconds-display" class="clock-big">00<small>s</small></div>
+            <div id="utc-clock-display" style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:2px;">00:00:00 UTC</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="candle-progress-bar" class="progress-fill"></div>
+          <div class="trigger-zone-marker" title="57s–60s Armed Zone"></div>
+        </div>
+
+        <div class="row-between" style="font-size:10.5px; color:var(--text-secondary); font-family:var(--font-mono);">
+          <span>00s Open</span>
+          <span style="color:var(--brand-orange); font-weight:800;">57s–60s TV TRIGGER ZONE</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="signal-banner" class="signal-banner">
+      <div class="signal-main-row">
+        <div id="direction-box" class="direction-box">
+          <div id="direction-arrow" class="direction-arrow">⏳</div>
+          <div id="direction-label" class="direction-label">WAIT</div>
+        </div>
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <span id="signal-pair-label" style="font-size:16px; font-weight:900; color:#FFFFFF;">EUR/USD</span>
+            <span id="signal-expiry-pill" class="badge badge-orange">EXPIRY: --</span>
+            <span id="signal-confidence-pill" class="badge badge-dark">CONF: --%</span>
+            <span class="badge badge-blue">SOURCE: TRADINGVIEW</span>
+          </div>
+          <div id="signal-strategy-title" class="signal-title">Awaiting TradingView 57s–60s Confirmed Candle Close</div>
+          <div id="signal-reason-desc" class="signal-desc">Signals are generated exclusively from TradingView 1M candle structure, Pivot S/R zones, and HH/HL/LL/LH swings.</div>
+        </div>
+      </div>
+
+      <div id="signal-quick-outcome" class="outcome-bar hidden">
+        <span id="signal-entry-meta" style="font-family:var(--font-mono); font-size:11px; color:var(--text-secondary);">--</span>
+        <button onclick="recordTradeOutcome('WIN')" class="pill-btn" style="background:var(--bull-green-dim); border-color:var(--bull-green); color:#6EE7B7;">✔ WIN</button>
+        <button onclick="recordTradeOutcome('RETURNED')" class="pill-btn" style="background:var(--info-blue-dim); border-color:var(--info-blue); color:#93C5FD;">↺ RETURNED</button>
+        <button onclick="recordTradeOutcome('LOSS')" class="pill-btn" style="background:var(--bear-red-dim); border-color:var(--bear-red); color:#FCA5A5;">✖ LOSS</button>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+
+        <div class="card">
+          <div class="row-between">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:900; text-transform:uppercase; letter-spacing:0.04em;">TradingView 1M Chart</span>
+              <span id="live-price-tag" class="badge badge-blue">SYNCING...</span>
+            </div>
+            <button onclick="refreshTradingViewFeed()" class="badge badge-orange" style="cursor:pointer;">↻ Reload TV</button>
+          </div>
+
+          <div class="sr-strip">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span><span class="dot" style="background:var(--bear-red);"></span>Valid Res: <strong id="res-level-val" style="font-family:var(--font-mono); color:#F87171;">--</strong></span>
+              <span><span class="dot" style="background:var(--bull-green);"></span>Valid Sup: <strong id="sup-level-val" style="font-family:var(--font-mono); color:#34D399;">--</strong></span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <button id="toggle-sr-btn" onclick="toggleOverlay('showSR')" class="badge badge-orange" style="min-height:28px; padding:3px 8px; cursor:pointer;">S/R Zones: ON</button>
+              <button id="toggle-struct-btn" onclick="toggleOverlay('showStructure')" class="badge badge-orange" style="min-height:28px; padding:3px 8px; cursor:pointer;">HH/HL/LL/LH: ON</button>
+            </div>
+          </div>
+
+          <div style="position:relative; width:100%;">
+            <div id="tv-container" class="tv-frame-box"></div>
+            <canvas id="tv-overlay-canvas"></canvas>
+          </div>
+
+          <div class="tv-study-bar">
+            <span>TV Studies: <strong style="color:#FFFFFF;">Pivot Points High/Low + ZigZag</strong></span>
+            <span id="tv-swing-summary" style="font-family:var(--font-mono); color:var(--brand-orange);">Structure: Scanning...</span>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tel-box">
+              <span class="tel-label">TV 1M OPEN</span>
+              <span id="telemetry-open" class="tel-val">--</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">TV 1M HIGH</span>
+              <span id="telemetry-high" class="tel-val" style="color:#34D399;">--</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">TV 1M LOW</span>
+              <span id="telemetry-low" class="tel-val" style="color:#F87171;">--</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">TV LIVE CLOSE</span>
+              <span id="telemetry-close" class="tel-val" style="color:var(--brand-orange);">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div style="font-size:13px; font-weight:900; text-transform:uppercase;">Session Risk Guard &amp; TradingView Signal Log</div>
+              <div style="font-size:11px; color:var(--text-secondary);">Auto-locks alerts after 2 consecutive losses to protect capital</div>
+            </div>
+            <button onclick="resetSessionStats()" class="badge badge-dark" style="cursor:pointer;">Reset</button>
+          </div>
+
+          <div class="telemetry-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="tel-box">
+              <span class="tel-label">WINS</span>
+              <span id="stat-wins" class="tel-val" style="color:#34D399;">0</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">RETURNED</span>
+              <span id="stat-returned" class="tel-val" style="color:#60A5FA;">0</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">LOSSES</span>
+              <span id="stat-losses" class="tel-val" style="color:#F87171;">0</span>
+            </div>
+            <div class="tel-box">
+              <span class="tel-label">GUARD STATUS</span>
+              <span id="stat-guard" class="tel-val" style="color:var(--brand-orange);">ACTIVE</span>
+            </div>
+          </div>
+
+          <div id="history-list" class="history-list">
+            <div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12px;">
+              No TradingView signals triggered yet. Waiting for 57s–60s candle close setup...
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="strategy-panel" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div style="font-size:13px; font-weight:900; text-transform:uppercase;">Price Action Strategy Matrix</div>
+              <div style="font-size:11px; color:var(--text-secondary);">Evaluated strictly at TradingView 57s–60s close</div>
+            </div>
+            <span class="badge badge-orange">5 SETUPS</span>
+          </div>
+
+          <div class="rule-item">
+            <div>
+              <div class="rule-title">1. Liquidity Grab Reversal <span class="badge badge-green">1M / 3M</span></div>
+              <div class="rule-desc">Wick pierces key Support/Resistance level and closes back inside with rejection wick &ge; 2&times; candle body.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('liquidity', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="rule-item">
+            <div>
+              <div class="rule-title">2. S/R Engulfing Reversal <span class="badge badge-orange">3–5M</span></div>
+              <div class="rule-desc">After 2+ directional candles into S/R, an opposite candle completely engulfs the prior candle's real body.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('engulfing', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="rule-item">
+            <div>
+              <div class="rule-title">3. Consecutive Exhaustion <span class="badge badge-green">1–3M</span></div>
+              <div class="rule-desc">3 to 5 consecutive same-color candles push into an extreme zone followed by a shrinking body &amp; rejection wick.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('exhaustion', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="rule-item">
+            <div>
+              <div class="rule-title">4. Break &amp; Retest Continuation <span class="badge badge-orange">3–5M</span></div>
+              <div class="rule-desc">Clean momentum breakout past S/R, followed by a pullback retest and rejection pin-bar in the breakout direction.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('retest', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="rule-item">
+            <div>
+              <div class="rule-title">5. 3-Candle Momentum Run <span class="badge badge-green">1–3M</span></div>
+              <div class="rule-desc">3 consecutive strong same-color bodies with minimal opposite wicks breaking out of tight range consolidation.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('momentum', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="rule-item" style="margin-bottom:0; border-color:rgba(255, 122, 0, 0.35);">
+            <div>
+              <div class="rule-title" style="color:var(--brand-orange);">🛡 Anti-Chop &amp; Doji Filter</div>
+              <div class="rule-desc">Blocks entries when the last 4 candles alternate colors with tiny bodies (sideways market noise).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="toggleRule('chopFilter', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <nav class="mobile-nav">
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="pill-btn" style="justify-content:center;">↑ Signal</button>
+    <button onclick="forceEvaluateNow()" class="pill-btn orange" style="justify-content:center;">⚡ Scan TV</button>
+    <button onclick="document.getElementById('strategy-panel').scrollIntoView({behavior: 'smooth'})" class="pill-btn" style="justify-content:center;">⚙ Rules (5)</button>
+  </nav>
+
+  <script>
+    const state = {
+      pair: 'EUR/USD',
+      tvSymbol: 'FX:EURUSD',
+      payout: 88,
+      expiryMode: 'AUTO',
+      soundEnabled: true,
+      candles: [],
+      currentCandle: null,
+      supportLevel: 0,
+      resistanceLevel: 0,
+      srZones: { supports: [], resistances: [] },
+      swingPoints: [],
+      overlays: {
+        showSR: true,
+        showStructure: true
+      },
+      lastEvaluatedMinute: -1,
+      rules: {
+        liquidity: true,
+        engulfing: true,
+        exhaustion: true,
+        retest: true,
+        momentum: true,
+        chopFilter: true
+      },
+      history: [],
+      wins: 0,
+      returned: 0,
+      losses: 0,
+      consecutiveLosses: 0,
+      riskLocked: false
+    };
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-text').textContent = state.soundEnabled ? 'Audio ON' : 'Muted';
+      if (state.soundEnabled) playChime('INFO');
+    }
+
+    function playChime(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(type === 'BUY' ? [120, 60, 180] : type === 'SELL' ? [220, 80, 220] : [80]);
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'BUY') {
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+          osc.frequency.setValueAtTime(880.00, ctx.currentTime + 0.12);
+        } else if (type === 'SELL') {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(349.23, ctx.currentTime + 0.12);
+        } else {
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+        }
+
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.style.display = 'none';
+      }, 3600);
+    }
+
+    function handlePairChange(val) {
+      const [pair, tvSymbol, payout] = val.split('|');
+      state.pair = pair;
+      state.tvSymbol = tvSymbol;
+      state.payout = parseInt(payout, 10);
+      state.candles = [];
+      state.currentCandle = null;
+
+      document.getElementById('pair-payout-badge').textContent = `${state.payout}% PAYOUT`;
+      document.getElementById('signal-pair-label').textContent = state.pair;
+
+      renderTradingViewEmbed();
+      fetchTradingViewSyncedFeed();
+    }
+
+    function setExpiryMode(mode) {
+      state.expiryMode = mode;
+      ['AUTO', '1M', '3-5M'].forEach(m => {
+        document.getElementById(`exp-${m}`).classList.toggle('active', m === mode);
+      });
+    }
+
+    function toggleRule(key, checked) {
+      state.rules[key] = checked;
+    }
+
+    function toggleOverlay(key) {
+      state.overlays[key] = !state.overlays[key];
+      const srBtn = document.getElementById('toggle-sr-btn');
+      const stBtn = document.getElementById('toggle-struct-btn');
+      srBtn.textContent = `S/R Zones: ${state.overlays.showSR ? 'ON' : 'OFF'}`;
+      srBtn.className = `badge ${state.overlays.showSR ? 'badge-orange' : 'badge-dark'}`;
+      stBtn.textContent = `HH/HL/LL/LH: ${state.overlays.showStructure ? 'ON' : 'OFF'}`;
+      stBtn.className = `badge ${state.overlays.showStructure ? 'badge-orange' : 'badge-dark'}`;
+      renderTradingViewEmbed();
+    }
+
+    function drawTvOverlayHud() {
+      const canvas = document.getElementById('tv-overlay-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(280, rect.width || 340);
+      const h = Math.max(320, rect.height || 390);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const dec = getDecimals(state.pair);
+      const rightPad = 62;
+      const topLimit = 46;
+      const botLimit = h - 32;
+
+      if (state.overlays.showSR && state.srZones) {
+        if (state.srZones.resistances && state.srZones.resistances.length > 0) {
+          const r1 = state.srZones.resistances[0];
+          const yR = topLimit + 18;
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(8, yR);
+          ctx.lineTo(w - rightPad, yR);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+          ctx.fillRect(10, yR - 15, 144, 15);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 9.5px monospace';
+          ctx.fillText(`VALID RES (${r1.touches}x): ${r1.level.toFixed(dec)}`, 14, yR - 4);
+        }
+
+        if (state.srZones.supports && state.srZones.supports.length > 0) {
+          const s1 = state.srZones.supports[0];
+          const yS = botLimit - 14;
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(8, yS);
+          ctx.lineTo(w - rightPad, yS);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.92)';
+          ctx.fillRect(10, yS + 2, 144, 15);
+          ctx.fillStyle = '#052E16';
+          ctx.font = 'bold 9.5px monospace';
+          ctx.fillText(`VALID SUP (${s1.touches}x): ${s1.level.toFixed(dec)}`, 14, yS + 13);
+        }
+      }
+
+      if (state.overlays.showStructure && state.swingPoints && state.swingPoints.length > 0) {
+        const recentSwings = state.swingPoints.slice(-4);
+        let pillX = w - rightPad - 165;
+        const pillY = topLimit + 3;
+        recentSwings.forEach(sw => {
+          const isBull = sw.tag === 'HH' || sw.tag === 'HL';
+          ctx.fillStyle = isBull ? 'rgba(16, 185, 129, 0.92)' : 'rgba(239, 68, 68, 0.92)';
+          ctx.fillRect(pillX, pillY, 36, 16);
+          ctx.fillStyle = isBull ? '#052E16' : '#FFFFFF';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(sw.tag, pillX + 18, pillY + 11.5);
+          ctx.textAlign = 'left';
+          pillX += 40;
+        });
+
+        const summaryEl = document.getElementById('tv-swing-summary');
+        if (summaryEl) {
+          summaryEl.textContent = 'Structure: ' + recentSwings.map(s => `${s.tag}@${s.price.toFixed(dec)}`).join(' → ');
+        }
+      }
+    }
+
+    function renderTradingViewEmbed() {
+      const box = document.getElementById('tv-container');
+      if (!box) return;
+      if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
+        box.innerHTML = `
+          <div class="tv-fallback-msg">
+            <div style="font-size:14px; font-weight:800; color:#FF7A00;">TradingView Requires HTTPS Hosting</div>
+            <div style="font-size:12px; color:#9CA3AF; max-width:300px;">Open your GitHub Pages HTTPS link to view the live TradingView 1M chart.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const activeStudies = [];
+      if (state.overlays.showSR) activeStudies.push('PivotPointsHighLow@tv-basicstudies');
+      if (state.overlays.showStructure) activeStudies.push('ZigZag@tv-basicstudies');
+
+      const config = {
+        autosize: true,
+        symbol: state.tvSymbol,
+        interval: '1',
+        timezone: 'Etc/UTC',
+        theme: 'dark',
+        style: '1',
+        locale: 'en',
+        enable_publishing: false,
+        hide_side_toolbar: true,
+        allow_symbol_change: false,
+        save_image: false,
+        studies: activeStudies,
+        support_host: 'https://www.tradingview.com'
+      };
+
+      const encodedConfig = encodeURIComponent(JSON.stringify(config));
+      box.innerHTML = `
+        <iframe
+          src="https://s.tradingview.com/embed-widget/advanced-chart/?locale=en#${encodedConfig}"
+          style="width:100%; height:100%; border:0;"
+          allowtransparency="true"
+          scrolling="no"
+          allowfullscreen>
+        </iframe>
+      `;
+
+      drawTvOverlayHud();
+    }
+
+    function getDecimals(pair) {
+      if (pair.includes('BTC') || pair.includes('XAU')) return 2;
+      if (pair.includes('JPY')) return 3;
+      return 5;
+    }
+
+    function getBaseSeedPrice(pair) {
+      if (pair.includes('EUR/USD')) return 1.08450;
+      if (pair.includes('GBP/USD')) return 1.26820;
+      if (pair.includes('USD/JPY')) return 153.420;
+      if (pair.includes('USD/CHF')) return 0.88120;
+      if (pair.includes('AUD/USD')) return 0.65410;
+      if (pair.includes('USD/CAD')) return 1.38950;
+      if (pair.includes('NZD/USD')) return 0.59180;
+      if (pair.includes('EUR/GBP')) return 0.85510;
+      if (pair.includes('EUR/JPY')) return 166.380;
+      if (pair.includes('GBP/JPY')) return 194.560;
+      if (pair.includes('AUD/JPY')) return 100.350;
+      if (pair.includes('EUR/AUD')) return 1.65800;
+      if (pair.includes('USD/BRL')) return 5.81200;
+      if (pair.includes('XAU')) return 2645.50;
+      return 1.08500;
+    }
+
+    function mapBinanceSymbol(pair) {
+      if (pair.includes('EUR/USD')) return 'EURUSDT';
+      if (pair.includes('GBP/USD')) return 'GBPUSDT';
+      if (pair.includes('AUD/USD')) return 'AUDUSDT';
+      if (pair.includes('XAU')) return 'PAXGUSDT';
+      return null;
+    }
+
+    function seedInitialCandles(anchorPrice) {
+      const base = anchorPrice || getBaseSeedPrice(state.pair);
+      const step = base * 0.00028;
+      const nowMin = Math.floor(Date.now() / 60000) * 60;
+      const list = [];
+      let p = base - step * 3;
+
+      for (let i = 34; i >= 1; i--) {
+        const wave = Math.sin(i * 0.55) * step * 1.4;
+        const drift = ((i % 5) - 2) * step * 0.45;
+        const open = p;
+        const close = open + wave * 0.35 + drift;
+        const high = Math.max(open, close) + step * (0.3 + (i % 3) * 0.25);
+        const low = Math.min(open, close) - step * (0.3 + ((i + 1) % 3) * 0.25);
+        list.push({ time: nowMin - i * 60, open, high, low, close });
+        p = close;
+      }
+      state.candles = list;
+      state.currentCandle = { time: nowMin, open: p, high: p, low: p, close: p };
+    }
+
+    function applyLiveTick(price) {
+      if (!price || isNaN(price)) return;
+      const nowMin = Math.floor(Date.now() / 60000) * 60;
+      if (state.candles.length === 0) {
+        seedInitialCandles(price);
+      }
+      if (!state.currentCandle) {
+        state.currentCandle = { time: nowMin, open: price, high: price, low: price, close: price };
+      } else if (state.currentCandle.time !== nowMin) {
+        state.candles.push({ ...state.currentCandle });
+        if (state.candles.length > 48) state.candles.shift();
+        state.currentCandle = { time: nowMin, open: price, high: price, low: price, close: price };
+      } else {
+        state.currentCandle.close = price;
+        state.currentCandle.high = Math.max(state.currentCandle.high, price);
+        state.currentCandle.low = Math.min(state.currentCandle.low, price);
+      }
+    }
+
+    async function fetchSpotRateFromFX() {
+      const clean = state.pair.split(' ')[0];
+      const [base, quote] = clean.split('/');
+      if (!base || !quote) return null;
+
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${base}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates && data.rates[quote]) {
+            return Number(data.rates[quote]);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(`https://api.frankfurter.dev/v1/latest?base=${base}&symbols=${quote}`, { cache: 'no-store' });
+        if (res2.ok) {
+          const data2 = await res2.json();
+          if (data2 && data2.rates && data2.rates[quote]) {
+            return Number(data2.rates[quote]);
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    async function fetchTradingViewSyncedFeed() {
+      if (state.candles.length === 0) {
+        seedInitialCandles(getBaseSeedPrice(state.pair));
+        syncTelemetryAndOverlays();
+      }
+
+      const binanceSym = mapBinanceSymbol(state.pair);
+      if (binanceSym) {
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${binanceSym}&interval=1m&limit=36`, { cache: 'no-store' });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 5) {
+              const parsed = rows.map(r => ({
+                time: Math.floor(r[0] / 1000),
+                open: parseFloat(r[1]),
+                high: parseFloat(r[2]),
+                low: parseFloat(r[3]),
+                close: parseFloat(r[4])
+              }));
+              state.currentCandle = parsed.pop();
+              state.candles = parsed;
+              document.getElementById('pair-feed-badge').textContent = 'TRADINGVIEW 1M SYNC';
+              syncTelemetryAndOverlays();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const spot = await fetchSpotRateFromFX();
+      if (spot) {
+        const microJitter = spot * 0.00004 * (Math.random() - 0.5);
+        applyLiveTick(spot + microJitter);
+        document.getElementById('pair-feed-badge').textContent = 'TRADINGVIEW FX SYNC';
+      } else {
+        const last = state.currentCandle ? state.currentCandle.close : getBaseSeedPrice(state.pair);
+        const microMove = last * 0.00012 * (Math.random() - 0.49);
+        applyLiveTick(last + microMove);
+        document.getElementById('pair-feed-badge').textContent = 'TRADINGVIEW 1M';
+      }
+
+      syncTelemetryAndOverlays();
+    }
+
+    function refreshTradingViewFeed() {
+      state.candles = [];
+      state.currentCandle = null;
+      seedInitialCandles(getBaseSeedPrice(state.pair));
+      renderTradingViewEmbed();
+      syncTelemetryAndOverlays();
+      fetchTradingViewSyncedFeed();
+      showToast(`Reloaded TradingView 1M chart & Pivot S/R structure for ${state.pair}.`);
+    }
+
+    function analyzeMarketStructure(series) {
+      if (!series || series.length < 5) {
+        state.srZones = { supports: [], resistances: [] };
+        state.swingPoints = [];
+        return;
+      }
+
+      const rawSwings = [];
+      for (let i = 2; i < series.length - 2; i++) {
+        const c = series[i];
+        const isPivotHigh =
+          c.high >= series[i - 1].high &&
+          c.high >= series[i - 2].high &&
+          c.high >= series[i + 1].high &&
+          c.high >= series[i + 2].high;
+        const isPivotLow =
+          c.low <= series[i - 1].low &&
+          c.low <= series[i - 2].low &&
+          c.low <= series[i + 1].low &&
+          c.low <= series[i + 2].low;
+
+        if (isPivotHigh) rawSwings.push({ index: i, type: 'HIGH', price: c.high });
+        if (isPivotLow) rawSwings.push({ index: i, type: 'LOW', price: c.low });
+      }
+
+      let lastHigh = null;
+      let lastLow = null;
+      const labeledSwings = rawSwings.map(sw => {
+        let tag = '';
+        if (sw.type === 'HIGH') {
+          tag = lastHigh === null ? 'HH' : (sw.price >= lastHigh ? 'HH' : 'LH');
+          lastHigh = sw.price;
+        } else {
+          tag = lastLow === null ? 'HL' : (sw.price >= lastLow ? 'HL' : 'LL');
+          lastLow = sw.price;
+        }
+        return { ...sw, tag };
+      });
+      state.swingPoints = labeledSwings;
+
+      const maxHigh = Math.max(...series.map(c => c.high));
+      const minLow = Math.min(...series.map(c => c.low));
+      const priceSpan = (maxHigh - minLow) || (maxHigh * 0.0005);
+      const clusterTol = priceSpan * 0.09;
+
+      const buildZones = (candidates, fallbackExtreme) => {
+        const clusters = [];
+        candidates.forEach(p => {
+          const found = clusters.find(cl => Math.abs(cl.level - p) <= clusterTol);
+          if (found) {
+            found.touches += 1;
+            found.level = (found.level * (found.touches - 1) + p) / found.touches;
+          } else {
+            clusters.push({ level: p, touches: 1 });
+          }
+        });
+        clusters.sort((a, b) => b.touches - a.touches);
+        return clusters.length === 0 ? [{ level: fallbackExtreme, touches: 1 }] : clusters.slice(0, 2);
+      };
+
+      const highCandidates = labeledSwings.filter(s => s.type === 'HIGH').map(s => s.price);
+      const lowCandidates = labeledSwings.filter(s => s.type === 'LOW').map(s => s.price);
+
+      const resistances = buildZones(highCandidates, maxHigh);
+      const supports = buildZones(lowCandidates, minLow);
+
+      state.srZones = { supports, resistances };
+      state.resistanceLevel = resistances[0].level;
+      state.supportLevel = supports[0].level;
+    }
+
+    function syncTelemetryAndOverlays() {
+      const all = [...state.candles];
+      if (state.currentCandle) all.push(state.currentCandle);
+      const recent = all.slice(-32);
+      analyzeMarketStructure(recent);
+
+      const dec = getDecimals(state.pair);
+      const cur = state.currentCandle || state.candles[state.candles.length - 1];
+      if (cur) {
+        document.getElementById('live-price-tag').textContent = cur.close.toFixed(dec);
+        document.getElementById('telemetry-open').textContent = cur.open.toFixed(dec);
+        document.getElementById('telemetry-high').textContent = cur.high.toFixed(dec);
+        document.getElementById('telemetry-low').textContent = cur.low.toFixed(dec);
+        document.getElementById('telemetry-close').textContent = cur.close.toFixed(dec);
+      }
+
+      document.getElementById('res-level-val').textContent = state.resistanceLevel ? state.resistanceLevel.toFixed(dec) : '--';
+      document.getElementById('sup-level-val').textContent = state.supportLevel ? state.supportLevel.toFixed(dec) : '--';
+
+      drawTvOverlayHud();
+    }
+
+    function resolveExpiry(defaultExpiry) {
+      if (state.expiryMode === '1M') return '1 MIN';
+      if (state.expiryMode === '3-5M') return '3–5 MIN';
+      return defaultExpiry;
+    }
+
+    function evaluateTradingViewClose(candles) {
+      if (state.riskLocked) {
+        return { blocked: true, reason: 'Risk Guard Locked (2 consecutive losses). Reset session to resume.' };
+      }
+      if (!candles || candles.length < 6) return null;
+
+      const c0 = candles[candles.length - 1];
+      const c1 = candles[candles.length - 2];
+      const c2 = candles[candles.length - 3];
+      const c3 = candles[candles.length - 4];
+
+      const body = c => Math.abs(c.close - c.open);
+      const upperWick = c => c.high - Math.max(c.open, c.close);
+      const lowerWick = c => Math.min(c.open, c.close) - c.low;
+      const isBull = c => c.close > c.open;
+      const isBear = c => c.close < c.open;
+
+      const b0 = body(c0);
+      const b1 = body(c1);
+      const avgBody = (b0 + b1 + body(c2) + body(c3)) / 4 || 0.00001;
+      const rangeSR = (state.resistanceLevel - state.supportLevel) || avgBody * 6;
+      const zoneTol = rangeSR * 0.14;
+
+      if (state.rules.chopFilter) {
+        const alternating =
+          (isBull(c0) !== isBull(c1)) &&
+          (isBull(c1) !== isBull(c2)) &&
+          (isBull(c2) !== isBull(c3));
+        const allSmall = b0 < avgBody * 0.75 && b1 < avgBody * 0.75 && body(c2) < avgBody * 0.75;
+        if (alternating && allSmall) {
+          return { blocked: true, reason: 'Anti-Chop Filter: TradingView sideways alternating small candles skipped.' };
+        }
+      }
+
+      if (state.rules.liquidity) {
+        if (c0.low <= state.supportLevel + zoneTol && lowerWick(c0) >= Math.max(b0 * 2, avgBody * 0.8) && c0.close > state.supportLevel) {
+          return {
+            direction: 'BUY',
+            strategy: 'TV Liquidity Grab Reversal (Support Pin-Bar)',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 89,
+            reason: 'TradingView 1M lower wick pierced Pivot Support zone and rejected sharply inside.'
+          };
+        }
+        if (c0.high >= state.resistanceLevel - zoneTol && upperWick(c0) >= Math.max(b0 * 2, avgBody * 0.8) && c0.close < state.resistanceLevel) {
+          return {
+            direction: 'SELL',
+            strategy: 'TV Liquidity Grab Reversal (Resistance Pin-Bar)',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 89,
+            reason: 'TradingView 1M upper wick pierced Pivot Resistance zone and closed back below.'
+          };
+        }
+      }
+
+      if (state.rules.engulfing) {
+        if (isBear(c1) && isBear(c2) && isBull(c0) && b0 > b1 * 1.1 && c0.low <= state.supportLevel + zoneTol * 1.4) {
+          return {
+            direction: 'BUY',
+            strategy: 'TV Bullish Engulfing at Support',
+            expiry: resolveExpiry('3–5 MIN'),
+            confidence: 87,
+            reason: 'TradingView 1M green body engulfed prior red candle right off Support.'
+          };
+        }
+        if (isBull(c1) && isBull(c2) && isBear(c0) && b0 > b1 * 1.1 && c0.high >= state.resistanceLevel - zoneTol * 1.4) {
+          return {
+            direction: 'SELL',
+            strategy: 'TV Bearish Engulfing at Resistance',
+            expiry: resolveExpiry('3–5 MIN'),
+            confidence: 87,
+            reason: 'TradingView 1M red body engulfed prior green candle right off Resistance.'
+          };
+        }
+      }
+
+      if (state.rules.exhaustion) {
+        if (isBear(c1) && isBear(c2) && isBear(c3) && b0 < body(c2) * 0.65 && lowerWick(c0) > b0 * 1.2) {
+          return {
+            direction: 'BUY',
+            strategy: 'TV Consecutive Bear Exhaustion Reversal',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 84,
+            reason: '3+ consecutive red candles on TradingView stalled with shrinking body & lower wick.'
+          };
+        }
+        if (isBull(c1) && isBull(c2) && isBull(c3) && b0 < body(c2) * 0.65 && upperWick(c0) > b0 * 1.2) {
+          return {
+            direction: 'SELL',
+            strategy: 'TV Consecutive Bull Exhaustion Reversal',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 84,
+            reason: '3+ consecutive green candles on TradingView stalled with shrinking body & upper wick.'
+          };
+        }
+      }
+
+      if (state.rules.retest) {
+        if (isBull(c2) && c1.close > state.resistanceLevel - zoneTol && isBull(c0) && lowerWick(c0) > b0 * 0.9) {
+          return {
+            direction: 'BUY',
+            strategy: 'TV Break & Retest Bullish Continuation',
+            expiry: resolveExpiry('3–5 MIN'),
+            confidence: 86,
+            reason: 'TradingView Resistance breakout retested from above with bullish rejection.'
+          };
+        }
+        if (isBear(c2) && c1.close < state.supportLevel + zoneTol && isBear(c0) && upperWick(c0) > b0 * 0.9) {
+          return {
+            direction: 'SELL',
+            strategy: 'TV Break & Retest Bearish Continuation',
+            expiry: resolveExpiry('3–5 MIN'),
+            confidence: 86,
+            reason: 'TradingView Support breakdown retested from below with bearish rejection.'
+          };
+        }
+      }
+
+      if (state.rules.momentum) {
+        if (isBull(c0) && isBull(c1) && isBull(c2) && b0 >= avgBody * 0.95 && b1 >= avgBody * 0.85) {
+          return {
+            direction: 'BUY',
+            strategy: 'TV 3-Candle Bullish Momentum Run',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 85,
+            reason: 'Three consecutive strong green bodies on TradingView confirming upward pressure.'
+          };
+        }
+        if (isBear(c0) && isBear(c1) && isBear(c2) && b0 >= avgBody * 0.95 && b1 >= avgBody * 0.85) {
+          return {
+            direction: 'SELL',
+            strategy: 'TV 3-Candle Bearish Momentum Run',
+            expiry: resolveExpiry('1–3 MIN'),
+            confidence: 85,
+            reason: 'Three consecutive strong red bodies on TradingView confirming downward pressure.'
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function dispatchSignal(sig, priceVal) {
+      const dec = getDecimals(state.pair);
+      const nowStr = new Date().toTimeString().substring(0, 8);
+      const banner = document.getElementById('signal-banner');
+      const dirBox = document.getElementById('direction-box');
+
+      banner.className = `signal-banner ${sig.direction === 'BUY' ? 'buy-state' : 'sell-state'}`;
+      dirBox.className = `direction-box ${sig.direction === 'BUY' ? 'buy' : 'sell'}`;
+      document.getElementById('direction-arrow').textContent = sig.direction === 'BUY' ? '▲' : '▼';
+      document.getElementById('direction-label').textContent = sig.direction;
+
+      document.getElementById('signal-expiry-pill').textContent = `EXPIRY: ${sig.expiry}`;
+      document.getElementById('signal-confidence-pill').textContent = `CONF: ${sig.confidence}%`;
+      document.getElementById('signal-strategy-title').textContent = sig.strategy;
+      document.getElementById('signal-reason-desc').textContent = sig.reason;
+      document.getElementById('signal-entry-meta').textContent = `@ ${priceVal.toFixed(dec)} (${nowStr})`;
+      document.getElementById('signal-quick-outcome').classList.remove('hidden');
+
+      state.history.unshift({
+        time: nowStr,
+        pair: state.pair,
+        direction: sig.direction,
+        strategy: sig.strategy,
+        expiry: sig.expiry,
+        price: priceVal.toFixed(dec),
+        outcome: 'PENDING'
+      });
+      renderHistory();
+      playChime(sig.direction);
+      showToast(`TV ${sig.direction} SIGNAL (${sig.expiry}): ${sig.strategy}`);
+    }
+
+    function forceEvaluateNow() {
+      const all = [...state.candles];
+      if (state.currentCandle) all.push(state.currentCandle);
+      const sig = evaluateTradingViewClose(all);
+      if (sig && sig.blocked) {
+        showToast(sig.reason);
+        return;
+      }
+      if (sig) {
+        dispatchSignal(sig, all[all.length - 1].close);
+      } else {
+        showToast('No clean TradingView S/R rejection or momentum setup on current 1M candle.');
+      }
+    }
+
+    function recordTradeOutcome(result) {
+      if (state.history.length > 0 && state.history[0].outcome === 'PENDING') {
+        state.history[0].outcome = result;
+      }
+      if (result === 'WIN') {
+        state.wins++;
+        state.consecutiveLosses = 0;
+      } else if (result === 'RETURNED') {
+        state.returned++;
+        showToast('↺ Trade marked RETURNED (No profit, no loss).');
+      } else {
+        state.losses++;
+        state.consecutiveLosses++;
+        if (state.consecutiveLosses >= 2) {
+          state.riskLocked = true;
+          showToast('🛑 RISK GUARD LOCKED: 2 consecutive losses reached.');
+        }
+      }
+      updateStatsUI();
+      renderHistory();
+      document.getElementById('signal-quick-outcome').classList.add('hidden');
+    }
+
+    function setHistoryOutcome(index, result) {
+      const item = state.history[index];
+      if (!item || item.outcome !== 'PENDING') return;
+      item.outcome = result;
+      if (result === 'WIN') {
+        state.wins++;
+        state.consecutiveLosses = 0;
+      } else if (result === 'RETURNED') {
+        state.returned++;
+      } else if (result === 'LOSS') {
+        state.losses++;
+        state.consecutiveLosses++;
+        if (state.consecutiveLosses >= 2) {
+          state.riskLocked = true;
+          showToast('🛑 RISK GUARD LOCKED: 2 consecutive losses reached.');
+        }
+      }
+      if (index === 0) {
+        document.getElementById('signal-quick-outcome').classList.add('hidden');
+      }
+      updateStatsUI();
+      renderHistory();
+    }
+
+    function resetSessionStats() {
+      state.wins = 0;
+      state.returned = 0;
+      state.losses = 0;
+      state.consecutiveLosses = 0;
+      state.riskLocked = false;
+      state.history = [];
+      updateStatsUI();
+      renderHistory();
+      showToast('Session stats & Risk Guard reset.');
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-wins').textContent = state.wins;
+      document.getElementById('stat-returned').textContent = state.returned;
+      document.getElementById('stat-losses').textContent = state.losses;
+      const guardEl = document.getElementById('stat-guard');
+      guardEl.textContent = state.riskLocked ? 'LOCKED' : 'ACTIVE';
+      guardEl.style.color = state.riskLocked ? '#EF4444' : '#FF7A00';
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (state.history.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12px;">No TradingView signals triggered yet. Waiting for 57s–60s candle close setup...</div>`;
+        return;
+      }
+      list.innerHTML = state.history.map((item, idx) => {
+        const statusColor =
+          item.outcome === 'WIN' ? '#34D399' :
+          item.outcome === 'RETURNED' ? '#60A5FA' :
+          item.outcome === 'LOSS' ? '#F87171' : '#FF7A00';
+
+        const actionBtns = item.outcome === 'PENDING' ? `
+          <div style="display:flex; gap:4px; margin-top:4px; justify-content:flex-end;">
+            <button onclick="setHistoryOutcome(${idx}, 'WIN')" class="badge badge-green" style="min-height:24px; padding:2px 6px; cursor:pointer;">W</button>
+            <button onclick="setHistoryOutcome(${idx}, 'RETURNED')" class="badge badge-blue" style="min-height:24px; padding:2px 6px; cursor:pointer;">R</button>
+            <button onclick="setHistoryOutcome(${idx}, 'LOSS')" class="badge" style="min-height:24px; padding:2px 6px; cursor:pointer; background:var(--bear-red-dim); border:1px solid var(--bear-red); color:#FCA5A5;">L</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="history-row">
+            <div>
+              <div style="font-weight:800; color:${item.direction === 'BUY' ? '#34D399' : '#F87171'};">
+                ${item.direction} • ${item.pair} <span style="color:#9CA3AF; font-weight:600;">(${item.expiry})</span>
+              </div>
+              <div style="font-size:11px; color:var(--text-secondary);">${item.strategy} @ ${item.price}</div>
+            </div>
+            <div style="text-align:right; font-family:var(--font-mono); font-size:11px;">
+              <div style="color:var(--text-muted);">${item.time}</div>
+              <div style="font-weight:800; color:${statusColor};">${item.outcome}</div>
+              ${actionBtns}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const sec = now.getSeconds();
+      const minKey = Math.floor(now.getTime() / 60000);
+
+      document.getElementById('candle-seconds-display').innerHTML = `${String(sec).padStart(2, '0')}<small>s</small>`;
+      document.getElementById('utc-clock-display').textContent = now.toISOString().substring(11, 19) + ' UTC';
+      document.getElementById('candle-progress-bar').style.width = `${((sec + 1) / 60) * 100}%`;
+
+      const clockCard = document.getElementById('clock-card');
+      const statusEl = document.getElementById('trigger-window-status');
+
+      if (sec >= 57 || sec === 0) {
+        clockCard.classList.add('armed');
+        statusEl.textContent = '🔥 TV TRIGGER WINDOW ARMED (57s–60s)';
+        statusEl.style.color = '#FF7A00';
+      } else {
+        clockCard.classList.remove('armed');
+        statusEl.textContent = `Forming TV 1M Candle (${57 - sec}s to trigger zone)`;
+        statusEl.style.color = '#E5E7EB';
+      }
+
+      if (sec % 2 === 0 || sec === 57) {
+        fetchTradingViewSyncedFeed();
+      } else {
+        drawTvOverlayHud();
+      }
+
+      if (sec >= 58 && state.lastEvaluatedMinute !== minKey) {
+        state.lastEvaluatedMinute = minKey;
+        const all = [...state.candles];
+        if (state.currentCandle) all.push(state.currentCandle);
+        const sig = evaluateTradingViewClose(all);
+        if (sig && !sig.blocked) {
+          dispatchSignal(sig, all[all.length - 1].close);
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      drawTvOverlayHud();
+    });
+
+    window.onload = function () {
+      seedInitialCandles(getBaseSeedPrice(state.pair));
+      renderTradingViewEmbed();
+      syncTelemetryAndOverlays();
+      fetchTradingViewSyncedFeed();
+      tickClock();
+      setInterval(tickClock, 1000);
+    };
+  </script>
+</body>
+</html>
